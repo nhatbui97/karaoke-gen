@@ -1,6 +1,6 @@
 helper
 tests
-scripts
+scripts/serve.py
 .github
 *.command
 README.md
