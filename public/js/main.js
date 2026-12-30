@@ -137,7 +137,7 @@ addEventListener('drop', (e) => {
   if (!hasFile(e)) return;
   e.preventDefault(); over = 0; document.body.classList.remove('over');
   const f = e.dataTransfer.files[0];
-  if (!f || busy || $('where').open) return;
+  if (!f || busy || $('where').open || $('welcome').open) return;
   if (f.type.startsWith('image/')) takeImage(f); else takeFile(f);
 });
 
@@ -150,7 +150,7 @@ async function showInstall(retry) {
   $('helperGet').replaceChildren(...links.map((l, i) => Object.assign(document.createElement('a'), { className: `button ${i ? '' : 'blue'}`, href: l.url, textContent: l.label })));
   const steps = !links.length ? ['Trang này chưa có bản tải Trợ lý. Chủ trang cần đẩy mã nguồn lên GitHub để bản Mac và Windows được tạo tự động (xem README).']
     : mac ? ['Mở file vừa tải, kéo Trợ lý Karaoke vào thư mục Applications (Ứng dụng).', 'Mở Trợ lý Karaoke từ Applications một lần. Nếu macOS chặn: vào Cài đặt hệ thống, mục Quyền riêng tư và bảo mật, bấm Vẫn mở.', 'Quay lại trang này. Lần sau, khi trình duyệt hỏi có mở Trợ lý Karaoke không, hãy chọn luôn cho phép rồi bấm Mở.']
-      : ['Mở file vừa tải. Nếu Windows cảnh báo: bấm Thông tin thêm, rồi Vẫn chạy.', 'Quay lại trang này. Lần sau, khi trình duyệt hỏi có mở Trợ lý Karaoke không, hãy chọn luôn cho phép rồi bấm Mở.'];
+      : ['Mở file vừa tải ở góc trên trình duyệt. Nếu Chrome báo file ít người tải, bấm Giữ lại.', 'Nếu Windows hiện màn hình xanh cảnh báo: bấm Thông tin thêm, rồi Vẫn chạy. Trang tự tải tiếp.'];
   $('helperSteps').replaceChildren(...steps.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
   $('helperBox').hidden = false; $('helperBox').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   clearInterval(watcher);
@@ -576,5 +576,27 @@ gpu().then((c) => {
   $('unfit').hidden = !$('unfit').textContent;
 });
 placed(); badges();
-folder.restore().then(async (mode) => { await place(); if (mode === 'none') askPlace(); });
+folder.restore().then(async (mode) => {
+  if (mode === 'none') await folder.useBrowser(); // người mới: dùng ngay, không hỏi; muốn thư mục riêng thì chọn trong phần lưu
+  await place();
+  welcome();
+});
+
+// Lần đầu vào trang trên Windows: mời cài trợ lý ngay, một nút tải, cài xong tự đóng.
+async function welcome() {
+  const windows = /Windows/.test(navigator.userAgent), seen = (() => { try { return localStorage.getItem('karaoke-welcome'); } catch { return '1'; } })();
+  if (!windows || seen || !REPO || (await ping()) !== 'off') return;
+  const link = (await helperLinks(REPO))[0];
+  if (!link) return;
+  const box = $('welcome'), done = () => { try { localStorage.setItem('karaoke-welcome', '1'); } catch { /* trình duyệt không cho nhớ */ } clearInterval(wait); box.close(); };
+  let wait = null;
+  $('welcomeGet').href = link.url;
+  $('welcomeGet').onclick = () => {
+    $('welcomeSteps').hidden = $('welcomeWait').hidden = false; $('welcomeGet').textContent = 'Tải lại';
+    clearInterval(wait);
+    wait = setInterval(async () => { if ((await ping()) !== 'off') { done(); $('link').focus(); } }, 2500);
+  };
+  $('welcomeLater').onclick = done; box.oncancel = done;
+  box.showModal();
+}
 buildPreview();

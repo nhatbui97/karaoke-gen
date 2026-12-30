@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 import findlyrics
 import platform_vn
+import trang_nha
 import tools
 import youtube
 
@@ -140,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") not in (f"127.0.0.1:{PORT}", f"localhost:{PORT}"):
             return self.reply(403, {"error": "Địa chỉ không hợp lệ."})
         site = self.headers.get("Origin") or ""
-        if site in allowed or OWN.match(site):
+        if site in allowed or site in trang_nha.TRANG or OWN.match(site):
             return True
         if not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::\d+)?", site):
             return self.reply(403, {"error": "Trợ lý chỉ trả lời trang Karaoke tiếng Việt."})

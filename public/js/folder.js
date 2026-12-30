@@ -47,7 +47,7 @@ export async function pick(where = 'downloads') {
   await setting('place', { handle: dir, name: label });
   return { hasModels: (await entries(await dir.getDirectoryHandle(DIRS.models))).some((e) => e.name.endsWith('.onnx')) };
 }
-export async function useBrowser() { root = null; name = ''; mode = 'browser'; await setting('place', { handle: null }); }
+export async function useBrowser() { root = null; name = ''; mode = 'browser'; navigator.storage?.persist?.().catch(() => {}); await setting('place', { handle: null }); } // xin giữ lâu dài để 1,7 GB model không bị trình duyệt tự dọn
 
 /** Gọi trong lúc người dùng vừa bấm: xin lại quyền nếu cần, và kiểm tra thư mục còn đó. */
 export async function ready() {

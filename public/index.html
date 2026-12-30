@@ -164,6 +164,18 @@
   <p class="hint">Không cần thư mục: video tự tải về Tải xuống khi làm xong, còn model do trình duyệt giữ. Nên để trống ít nhất 4 GB.</p>
 </dialog>
 
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+  <h2 id="welcomeTitle">Lấy nhạc thẳng từ YouTube</h2>
+  <p>Cài Trợ lý Karaoke (13 MB) một lần, sau đó chỉ cần dán link YouTube vào trang. Không cài cũng được: chọn file nhạc có sẵn trên máy.</p>
+  <a id="welcomeGet" class="button main-act big" download>Tải Trợ lý cho Windows</a>
+  <ol class="steps" id="welcomeSteps" hidden>
+    <li>Mở file vừa tải ở góc trên trình duyệt. Nếu Chrome báo file ít người tải, bấm <b>Giữ lại</b>.</li>
+    <li>Nếu Windows hiện màn hình xanh cảnh báo: bấm <b>Thông tin thêm</b>, rồi <b>Vẫn chạy</b>.</li>
+  </ol>
+  <p class="hint" id="welcomeWait" hidden>Trang đang chờ trợ lý chạy, xong sẽ tự đóng hộp này.</p>
+  <div class="row"><button type="button" id="welcomeLater">Để sau</button></div>
+</dialog>
+
 <footer>
   <p>Chỉ dùng với nhạc bạn có quyền sử dụng. Model căn chữ theo giấy phép CC BY-NC 4.0, không dùng cho mục đích thương mại. <a href="giay-phep.html">Nguồn và giấy phép</a></p>
   <button type="button" id="wipe" class="ghost"></button>
