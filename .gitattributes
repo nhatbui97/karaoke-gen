@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.command text eol=lf
+public/vendor/** -text linguist-vendored
+*.wasm binary
+*.ttf binary
+*.woff2 binary
+*.gz binary

@@ -1,0 +1,54 @@
+name: Đóng gói Trợ lý Karaoke
+on:
+  push:
+    branches: [main]
+    paths: ["helper/**", ".github/workflows/tro-ly.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-15
+            file: Tro-ly-Karaoke-Mac-Apple-Silicon.zip
+          - os: macos-15-intel
+            file: Tro-ly-Karaoke-Mac-Intel.zip
+          - os: windows-latest
+            file: Tro-ly-Karaoke-Windows.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r helper/requirements-build.txt
+      - run: pyinstaller --noconfirm --clean tro-ly-karaoke.spec
+        working-directory: helper
+      - name: Nén app Mac
+        if: runner.os == 'macOS'
+        working-directory: helper/dist
+        run: ditto -c -k --keepParent "Tro ly Karaoke.app" "../../${{ matrix.file }}"
+      - name: Đổi tên file Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: cp "helper/dist/Tro ly Karaoke.exe" "${{ matrix.file }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tro-ly-${{ github.run_number }}
+          name: Trợ lý Karaoke ${{ github.run_number }}
+          make_latest: true
+          body: Trang Karaoke tự trỏ tới bản mới nhất ở đây. Không cần tải tay.
+          files: Tro-ly-Karaoke-*

@@ -1,0 +1,187 @@
+/* Cả trang là một phòng hát: tường nhung đỏ rượu vang, chữ trắng, hát tới đâu đổi sang cam đào tới đó. Màn hình ở giữa hắt sáng ra phòng. */
+@font-face { font-family: Giao; font-weight: 400; src: url(../fonts/ui-vietnamese-400.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; font-display: swap }
+@font-face { font-family: Giao; font-weight: 400; src: url(../fonts/ui-latin-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap }
+@font-face { font-family: Giao; font-weight: 600; src: url(../fonts/ui-vietnamese-600.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; font-display: swap }
+@font-face { font-family: Giao; font-weight: 600; src: url(../fonts/ui-latin-600.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap }
+@font-face { font-family: Karaoke; src: url(../fonts/BeVietnamPro-ExtraBold.ttf); font-display: swap }
+@font-face { font-family: "Karaoke vừa"; src: url(../fonts/BeVietnamPro-Bold.ttf); font-display: swap }
+@font-face { font-family: Baloo; src: url(../fonts/baloo-2-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; font-display: swap }
+@font-face { font-family: Baloo; src: url(../fonts/baloo-2-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap }
+@font-face { font-family: Paytone; src: url(../fonts/paytone-one-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; font-display: swap }
+@font-face { font-family: Paytone; src: url(../fonts/paytone-one-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap }
+@font-face { font-family: Bungee; src: url(../fonts/bungee-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; font-display: swap }
+@font-face { font-family: Bungee; src: url(../fonts/bungee-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; font-display: swap }
+
+:root {
+  /* đổi tông cả trang: chỉ sửa khối này, và nền mặc định của video trong js/render.js */
+  --room: #7a1440; --room-up: #610e32; --deep: #2d0719; --black: #1a030e; --veil: 38 5 21;
+  --accent: #ffb8a1; --accent-up: #ffcbba; --accent-edge: #c97c67;
+  --sheet: #fff; --soft: #fdeff1; --soft-up: #f8dde3; --line: #e5c2cc; --ice: #ffdce3; --warn: #ffe3d6;
+  --ink: #34101f; --quiet: #7b5262; --off: #a5738a; --cut: #b0101c; --faint: #75314c;
+  --nocover: radial-gradient(circle at 10% 0, #ff5c7c, transparent 60%), radial-gradient(circle at 100% 10%, #ff9a5c, transparent 55%), #2d0719;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: var(--room) }
+body { margin: 0; min-height: 100vh; overflow-x: clip; color: #fff; font: 400 16px/1.55 Giao, system-ui, sans-serif }
+p, ol, dl, h1, h2 { margin: 0 }
+svg { width: 1.35em; height: 1.35em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.unseen { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; overflow: hidden; pointer-events: none }
+
+/* ---- nút ---- */
+button, .button, input, select, textarea { font: inherit; color: inherit; max-width: 100% }
+button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 9px 18px; border: 0; border-radius: 10px; background: var(--soft); color: var(--ink); font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; transition: background .15s, transform .1s }
+button:hover, .button:hover { background: var(--soft-up) }
+button:active, .button:active { transform: translateY(1px) }
+button:disabled { opacity: .55; cursor: default; transform: none }
+.main-act { background: var(--accent); color: var(--deep) } .main-act:hover { background: var(--accent-up) }
+.blue { background: var(--room); color: #fff } .blue:hover { background: var(--room-up) }
+.white { background: #fff; color: var(--room) } .white:hover { background: var(--ice) }
+.ghost { background: rgb(255 255 255 / .14); color: #fff } .ghost:hover { background: rgb(255 255 255 / .25) }
+.big { min-height: 62px; padding: 14px 30px; border-radius: 14px; font: 400 21px/1.2 Karaoke, sans-serif }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--deep) }
+.unseen:focus-visible + .button { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--deep) }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+
+/* ---- ô nhập ---- */
+label, .label { font-weight: 600 }
+.hint, .note { font-size: 14px; line-height: 1.5 }
+.hint { color: var(--quiet) } .note { color: var(--ice) }
+input:not([type]), input[type=file]:not(.unseen), select, textarea { width: 100%; min-height: 46px; padding: 10px 13px; background: #fff; color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px }
+input:not([type]):focus, select:focus, textarea:focus { outline: 3px solid var(--room); outline-offset: 0; border-color: transparent; box-shadow: none }
+::placeholder { color: var(--quiet); opacity: 1 }
+textarea { display: block; resize: vertical; line-height: 1.65 }
+input[type=file]:not(.unseen) { padding: 6px 8px }
+input[type=file]::file-selector-button { font: inherit; font-weight: 600; margin-right: 12px; padding: 6px 14px; border: 0; border-radius: 7px; background: var(--soft); color: var(--ink); cursor: pointer }
+input[type=range] { width: 100%; height: 34px; margin: 0; accent-color: var(--room); cursor: pointer }
+input[type=color] { width: 46px; height: 46px; padding: 3px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer }
+output { margin-left: 6px; font-weight: 400; color: var(--quiet) }
+.switch { display: flex; gap: 14px; align-items: center; cursor: pointer }
+.switch small { display: block; font-weight: 400; font-size: 14px; color: var(--quiet) }
+.switch input { appearance: none; flex: none; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: var(--off); cursor: pointer; transition: background .15s }
+.switch input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s }
+.switch input:checked { background: var(--room) } .switch input:checked::after { transform: translateX(20px) }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chips button { border: 2px solid transparent; font-weight: 400 }
+.chips button[aria-checked=true], .themes button[aria-pressed=true] { border-color: var(--room); background: #fff; color: var(--room) }
+.chips[data-kind=size] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.chips[data-kind=size] button { flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 4px 10px; font-size: 15px }
+.chips[data-kind=size] i { display: block; border: 2.5px solid currentColor; border-radius: 3px }
+.chips[data-kind=font] button { font-size: 19px }
+
+/* ---- đầu trang ---- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1320px; margin: 0 auto; padding: 18px 28px }
+.logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font: 400 25px/1 Bungee, sans-serif }
+.logo svg { width: 34px; height: 34px; padding: 5px; border-radius: 9px; background: var(--accent); color: var(--deep); stroke-width: 2.1 }
+.chip { min-width: 0; background: rgb(255 255 255 / .14); color: #fff; font-weight: 400 } .chip:hover { background: rgb(255 255 255 / .25) }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.alert { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; max-width: 1264px; margin: 0 auto 14px; padding: 14px 18px; border-radius: 12px; background: var(--warn); color: var(--ink) }
+.alert p { flex: 1 1 300px } .alert .ghost { background: rgb(var(--veil) / .1); color: var(--ink) }
+
+main { display: grid; gap: 22px 30px; max-width: 1320px; margin: 0 auto; padding: 12px 28px 48px }
+h1 { position: relative; justify-self: center; font: 400 clamp(32px, 5.4vw, 66px)/1.14 Karaoke, sans-serif; letter-spacing: -.015em; text-align: center; text-wrap: balance }
+/* tên trang được "hát" đúng một lần */
+h1::after { content: attr(data-text) / ""; position: absolute; inset: 0; color: var(--accent); text-wrap: balance; clip-path: inset(-10% 0 -10% 0); animation: sing 2.8s linear both }
+@keyframes sing { 0%, 8% { clip-path: inset(-10% 100% -10% 0) } 22% { clip-path: inset(-10% 78% -10% 0) } 40% { clip-path: inset(-10% 58% -10% 0) } 48% { clip-path: inset(-10% 55% -10% 0) } 68% { clip-path: inset(-10% 32% -10% 0) } 100% { clip-path: inset(-10% 0 -10% 0) } }
+.lead { max-width: 62ch; color: var(--ice) }
+h1 + .lead { justify-self: center; text-align: center; font-size: 18px }
+h2 { font: 400 26px/1.25 Karaoke, sans-serif }
+.sheet { background: var(--sheet); color: var(--ink); border-radius: 16px }
+
+/* ---- màn hình ---- */
+.stage { display: grid; gap: 16px; min-width: 0; position: relative; z-index: 0 }
+.top, .alert, h1, .lead, .tools, .book, footer { position: relative; z-index: 1 }
+.tv { position: relative; padding: 10px; border-radius: 18px; background: var(--deep) }
+#glow { position: absolute; z-index: -1; inset: -7%; width: 114%; height: 114%; filter: blur(46px) saturate(1.7); opacity: .85 }
+.screen { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 9px; background: var(--black); min-height: 200px }
+.screen > canvas, .screen > video { display: block; max-width: 100%; max-height: 70vh }
+.screen > canvas { width: auto; height: auto }
+.drop { position: absolute; inset: 0 0 34%; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center }
+.drop p { color: #fff }
+.drop label { box-shadow: 0 5px 0 var(--accent-edge) } .drop label:hover { transform: translateY(1px); box-shadow: 0 4px 0 var(--accent-edge) }
+.over .screen { outline: 5px dashed var(--accent); outline-offset: -14px }
+.youtube { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-self: center; width: min(100%, 680px) }
+.youtube input { flex: 1 1 200px; width: auto; border-color: transparent }
+.helper { display: grid; gap: 12px; justify-items: start; padding: 22px 24px } .helper ol { display: grid; gap: 6px; padding-left: 22px } .helper h2 { font-size: 22px }
+.running { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; padding: 20px; background: rgb(var(--veil) / .9); text-align: center }
+/* tiến độ chính là câu chữ đang được hát */
+#status { position: relative; font: 400 clamp(21px, 3vw, 38px)/1.3 Karaoke, sans-serif; font-variant-numeric: tabular-nums }
+#status::after { content: attr(data-text) / ""; position: absolute; inset: 0; color: var(--accent); clip-path: inset(0 calc(100% - var(--part, 0) * 100%) 0 0) }
+#phases { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; list-style: none; font-size: 15px }
+#phases li { padding: 4px 13px; border-radius: 99px; background: rgb(255 255 255 / .12); color: var(--ice) }
+#phases li.on { background: #fff; color: var(--deep); font-weight: 600 }
+#phases li.done { background: var(--accent); color: var(--deep) }
+.running progress { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.now { display: grid; grid-template-columns: auto 1.5fr 1fr auto; gap: 12px 14px; align-items: end }
+.now img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px }
+.now > div { display: grid; gap: 4px; min-width: 0 } .now label { font-size: 14px; font-weight: 400; color: var(--ice) }
+#go { width: 100% } #back { justify-self: center }
+#error { padding: 12px 16px; border-radius: 10px; background: #fff; color: var(--cut); font-weight: 600; white-space: pre-line }
+#error:empty, #findNote:empty, .bad:empty { display: none }
+
+#result { display: grid; gap: 14px; padding: 22px 24px }
+#saved { overflow-wrap: anywhere }
+audio { width: 100% }
+summary { padding: 6px 0; font-weight: 600; cursor: pointer } summary span { font-weight: 400 }
+details[open] { display: grid; gap: 10px } details button { justify-self: start }
+pre { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--soft); font: inherit; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere }
+
+/* ---- bảng chỉnh ---- */
+.tools { min-width: 0; overflow: clip }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 8px; background: var(--ice) }
+.tabs button { display: grid; justify-items: center; align-content: start; gap: 3px; padding: 10px 4px 9px; background: none; color: var(--ink) }
+.tabs b { font-weight: 600 } .tabs small { min-height: 1.3em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; font-size: 13px; color: var(--quiet) }
+.tabs button:hover { background: rgb(255 255 255 / .6) }
+.tabs button[aria-selected=true] { background: #fff; color: var(--room) }
+[role=tabpanel] { display: grid; gap: 12px; padding: 20px 24px 26px }
+[role=tabpanel] > label:not(.switch), [role=tabpanel] > .label { margin-top: 8px }
+[role=tabpanel] > :first-child { margin-top: 0 !important }
+.tools :focus-visible, #result :focus-visible, dialog :focus-visible, .alert :focus-visible { outline-color: var(--room); box-shadow: none }
+#wave { display: block; width: 100%; height: auto; border-radius: 10px; cursor: ew-resize; touch-action: none }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px } .pair > div { display: grid; gap: 8px; justify-items: start }
+.picture { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; position: relative } .picture p { flex: 1 1 180px }
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.themes button { display: grid; gap: 5px; padding: 6px 6px 8px; border: 2px solid transparent; font-weight: 400; font-size: 14px }
+.themes canvas { width: 100%; height: auto; border-radius: 6px }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px 22px } .swatches label { display: flex; gap: 10px; align-items: center; font-weight: 400 }
+
+/* ---- sổ bài hát ---- */
+.book { display: grid; gap: 8px; margin-top: 14px }
+#library { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; margin-top: 8px }
+#library button { display: grid; gap: 3px; align-content: start; justify-items: start; padding: 0 0 14px; background: #fff; color: var(--ink); border-radius: 12px; overflow: hidden; text-align: left }
+#library button:hover { transform: translateY(-3px) }
+#library .pic { width: 100%; aspect-ratio: 16 / 9; margin-bottom: 8px; object-fit: cover; background: var(--nocover) }
+#library b, #library span { padding: 0 14px; overflow-wrap: anywhere } #library span { font-weight: 400; font-size: 14px; color: var(--quiet) }
+
+/* ---- hai trạng thái của trang ---- */
+.choosing .now, .choosing #go, .choosing .tools, .choosing #result, .choosing #firstTime { display: none }
+.choosing .stage { justify-self: center; width: min(100%, 900px); margin-top: 10px }
+.editing h1, .editing h1 + .lead, .editing .drop, .editing .youtube, .editing .book, .editing #back { display: none }
+.editing main { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; padding-top: 18px }
+.editing .stage { position: sticky; top: 16px }
+#form { display: none }
+
+dialog { width: min(620px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 30px 32px; border: 0; border-radius: 20px; background: var(--sheet); color: var(--ink) }
+dialog[open] { display: grid; gap: 16px }
+dialog::backdrop { background: rgb(var(--veil) / .8) }
+dialog h2 { font-size: 32px }
+.steps { display: grid; gap: 12px; padding: 18px 20px; border-radius: 14px; background: var(--soft); list-style: none; counter-reset: n }
+.steps li { counter-increment: n } .steps li::before { content: counter(n); width: 32px; height: 32px; border-radius: 50%; background: var(--room); color: #fff; font: 400 16px/32px Karaoke, sans-serif; text-align: center }
+.steps li { display: block; position: relative; min-height: 32px; padding: 3px 0 3px 46px } .steps li::before { position: absolute; left: 0; top: 0 }
+.bad { color: var(--cut); font-weight: 600 }
+
+footer { display: flex; flex-wrap: wrap; gap: 14px 30px; align-items: center; justify-content: space-between; max-width: 1320px; margin: 0 auto; padding: 22px 28px 40px; color: var(--ice); font-size: 14px }
+footer p { max-width: 76ch; flex: 1 1 320px } footer a { color: #fff } footer button { font-size: 14px; font-weight: 400 }
+.doc { display: block; max-width: 800px } .doc h2 { margin: 28px 0 8px } .doc a { color: #fff } .doc li { margin: 6px 0 }
+
+@media (max-width: 960px) { .editing main { grid-template-columns: minmax(0, 1fr) } .editing .stage { position: relative; top: 0 } }
+@media (max-width: 620px) {
+  .top { padding: 14px 16px } main { padding: 6px 16px 36px } .logo { font-size: 20px } .alert { margin: 0 16px 14px } footer { padding: 18px 16px 32px }
+  .tv { padding: 6px; border-radius: 14px } .screen { min-height: 0 } .editing .running { gap: 8px } .drop { inset: 0 0 30% } .drop p { display: none } .drop .big { min-height: 52px; padding: 10px 22px; font-size: 18px }
+  .now { grid-template-columns: auto 1fr } .now > div { grid-column: 1 / -1 } .now img { grid-row: 1 } .now button { grid-row: 1; grid-column: 2; justify-self: end }
+  [role=tabpanel] { padding: 16px 16px 22px } .pair { gap: 10px } .tabs button { font-size: 14px } dialog { padding: 22px 18px }
+  .chips[data-kind=size] { grid-template-columns: repeat(2, minmax(0, 1fr)) } #glow { inset: 0; width: 100%; height: 100% }
+  .running { gap: 12px } #phases { font-size: 13px }
+}
+@media (prefers-reduced-motion: reduce) { h1::after { animation: none } * { transition: none !important } }

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karaoke tiếng Việt</title>
+<meta name="description" content="Biến bài hát thành video karaoke chữ chạy đúng nhịp, ngay trong trình duyệt của bạn.">
+<meta name="theme-color" content="#7a1440">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="choosing">
+<svg hidden>
+  <symbol id="i-mic" viewBox="0 0 24 24"><circle cx="15.5" cy="8.5" r="5"/><path d="M11.8 5.1 4.6 16.2a1.9 1.9 0 0 0 .3 2.5l.4.4a1.9 1.9 0 0 0 2.5.3l11.1-7.2M4.9 19.1 2.5 21.5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.700l2.3 2.500h8A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.500h-15A1.5 1.5 0 0 1 3 18z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h14M4 21h8"/></symbol>
+  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.7"/><circle cx="6" cy="17.5" r="2.7"/><path d="M8.3 8 20 16.500M8.3 16 20 7.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.8"/><circle cx="8.5" cy="9.8" r="1.7"/><path d="m4 17.5 5-4.5 3.5 3 3.5-3.5 4.5 4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a7.8 7.8 0 0 1 0 11"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M4.5 20h15"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8.500h14M14.5 5l3.5 3.5-3.5 3.500M20 15.500H6M9.5 12 6 15.5 9.5 19"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="logo" href="./"><svg aria-hidden="true"><use href="#i-mic"/></svg><span>Karaoke</span></a>
+  <button type="button" id="change" class="chip" title="Đổi nơi lưu" hidden><svg aria-hidden="true"><use href="#i-folder"/></svg><span id="placeText"></span></button>
+</header>
+<div class="alert" id="place" hidden><p id="placeNote"></p><button type="button" id="unlock" class="main-act" hidden>Cho phép mở lại</button><button type="button" id="change2" class="ghost">Chọn thư mục khác</button></div>
+<p class="alert" id="unfit" hidden></p>
+
+<main>
+<form id="form" novalidate></form>
+<h1 data-text="Bài nào cũng thành karaoke">Bài nào cũng thành karaoke</h1>
+<p class="lead">Đưa vào một bài hát, nhận về video chữ chạy đúng nhịp. Mọi thứ chạy trên máy bạn, nhạc và ảnh không gửi đi đâu.</p>
+
+<section class="stage" aria-label="Màn hình">
+  <div class="tv">
+    <canvas id="glow" width="48" height="27" aria-hidden="true"></canvas>
+    <div class="screen" id="screen">
+      <canvas id="preview" role="img" aria-label="Xem trước kiểu chữ trên ảnh nền"></canvas>
+      <video id="video" controls playsinline hidden></video>
+      <div class="drop" id="drop">
+        <input type="file" id="song" class="unseen" accept="audio/*,video/mp4,video/webm,.flac,.m4a,.opus">
+        <label for="song" class="button main-act big"><svg aria-hidden="true"><use href="#i-mic"/></svg>Chọn bài hát</label>
+        <p>hoặc thả file nhạc vào màn hình này</p>
+      </div>
+      <div class="running" id="running" hidden>
+        <p id="status" data-text=""></p>
+        <ol id="phases"><li>Tách beat</li><li>Nghe giọng</li><li>Căn chữ</li><li>Xuất video</li></ol>
+        <progress id="bar" max="1"></progress>
+        <button type="button" id="stop" class="ghost">Dừng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="youtube">
+    <label for="link">Có link YouTube?</label>
+    <input id="link" inputmode="url" autocomplete="off" placeholder="Dán link vào đây"><button type="button" id="getLink" class="white">Lấy bài</button>
+  </div>
+  <div class="sheet helper" id="helperBox" hidden>
+    <h2>Cài Trợ lý Karaoke, chỉ một lần</h2>
+    <p id="helperText">Trang web không được phép tự tải nhạc YouTube, nên cần một chương trình nhỏ trên máy bạn. Cài xong, trang tự mở nó mỗi khi bạn dán link, bạn không phải mở nó nữa.</p>
+    <div class="row" id="helperGet"></div>
+    <ol id="helperSteps"></ol>
+    <p class="hint">Trang đang chờ, trợ lý chạy là tự tải tiếp.</p>
+    <button type="button" id="helperRetry">Đã cài rồi, mở trợ lý</button>
+  </div>
+
+  <div class="now">
+    <img id="cover" alt="" hidden>
+    <div><label for="title">Tên bài</label><input id="title" autocomplete="off" placeholder="Chưa có tên"></div>
+    <div><label for="artist">Ca sĩ</label><input id="artist" autocomplete="off" placeholder="Không bắt buộc"></div>
+    <button type="button" id="other" class="ghost"><svg aria-hidden="true"><use href="#i-swap"/></svg>Đổi bài</button>
+  </div>
+  <button type="submit" form="form" id="go" class="main-act big">Tạo video karaoke</button>
+  <button type="button" id="back" class="ghost" hidden>Quay lại bài đang làm</button>
+  <p id="error" role="alert"></p>
+  <p class="note" id="firstTime" hidden>Lần đầu tải 1,7 GB model rồi giữ lại cho các bài sau. Nên cắm sạc và dùng Wi-Fi.</p>
+
+  <div id="result" class="sheet" hidden>
+    <h2>Xong rồi, hát thôi!</h2>
+    <p id="saved" hidden></p>
+    <div class="row"><a id="saveVideo" class="button blue"><svg aria-hidden="true"><use href="#i-down"/></svg>Tải video</a><a id="saveBeat" class="button">Beat WAV</a><a id="saveLrc" class="button">Lời LRC</a></div>
+    <label for="beat">Nghe riêng beat</label><audio id="beat" controls></audio>
+    <details id="noteBox"><summary>Báo cáo: <span id="noteShort"></span></summary><pre id="note"></pre></details>
+    <details><summary>Sửa giờ từng chữ</summary><label for="lrc" class="unseen">Giờ từng chữ</label><textarea id="lrc" rows="10" spellcheck="false"></textarea><button type="button" id="again" class="blue">Xuất lại với giờ đã sửa</button></details>
+    <details><summary>Thời gian chạy trên máy này</summary><pre id="report"></pre><button type="button" id="copy">Chép</button></details>
+  </div>
+  <audio id="clip" hidden></audio>
+</section>
+
+<section class="tools sheet" aria-label="Chỉnh bài hát">
+  <div class="tabs" role="tablist" aria-label="Các phần chỉnh">
+    <button type="button" role="tab" id="t-words" aria-controls="p-words" aria-selected="true"><svg aria-hidden="true"><use href="#i-text"/></svg><b>Lời</b><small id="s-words"></small></button>
+    <button type="button" role="tab" id="t-cut" aria-controls="p-cut" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-cut"/></svg><b>Cắt bài</b><small id="s-cut"></small></button>
+    <button type="button" role="tab" id="t-look" aria-controls="p-look" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-image"/></svg><b>Hình, chữ</b><small id="s-look"></small></button>
+    <button type="button" role="tab" id="t-sound" aria-controls="p-sound" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="#i-sound"/></svg><b>Âm thanh</b><small id="s-sound"></small></button>
+  </div>
+
+  <div role="tabpanel" id="p-words" aria-labelledby="t-words">
+    <label for="words">Lời bài hát</label>
+    <textarea id="words" rows="13" spellcheck="false" placeholder="Dán lời vào đây, mỗi câu một dòng.&#10;&#10;Để trống cũng được: máy sẽ tự tìm lời rồi so với tiếng hát."></textarea>
+    <p class="hint">Điệp khúc ghi một lần là đủ. Hợp âm và ghi chú tự bị bỏ.</p>
+    <div class="row"><button type="button" id="find" class="blue"><svg aria-hidden="true"><use href="#i-search"/></svg>Tìm lời trên mạng</button></div>
+    <label class="switch" id="deepLabel"><input type="checkbox" id="deep"><span>Tìm cả ở YouTube và các trang lời<small>Cần trợ lý chạy trên máy</small></span></label>
+    <div id="picker" hidden><label for="versions">Các bản lời tìm được</label><select id="versions"></select></div>
+    <p id="findNote" class="hint" role="status"></p>
+  </div>
+
+  <div role="tabpanel" id="p-cut" aria-labelledby="t-cut" hidden>
+    <label class="switch"><input type="checkbox" id="autoCut" checked><span>Tự cắt khoảng lặng và lời quảng cáo<small>Ô giờ nào bạn điền thì theo giờ của bạn</small></span></label>
+    <canvas id="wave" width="1200" height="260" role="img" aria-label="Sóng âm của bài hát"></canvas>
+    <p class="hint">Kéo hai vạch trắng để chọn phần giữ lại. Phần mờ bị cắt.</p>
+    <div class="pair">
+      <div><label for="start">Bắt đầu từ</label><input id="start" placeholder="tự động" autocomplete="off"><button type="button" id="hearStart"><svg aria-hidden="true"><use href="#i-play"/></svg>Nghe từ đây</button></div>
+      <div><label for="end">Kết thúc ở</label><input id="end" placeholder="tự động" autocomplete="off"><button type="button" id="hearEnd"><svg aria-hidden="true"><use href="#i-play"/></svg>Nghe đoạn cuối</button></div>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="p-look" aria-labelledby="t-look" hidden>
+    <span class="label" id="l-image">Ảnh nền</span>
+    <div class="picture"><input type="file" id="image" class="unseen" accept="image/*" aria-labelledby="l-image"><label for="image" class="button"><svg aria-hidden="true"><use href="#i-image"/></svg>Chọn ảnh</label><p class="hint" id="imageNote">Không chọn thì dùng ảnh bìa của bài, hoặc nền đèn màu.</p></div>
+    <span class="label" id="l-theme">Bộ màu</span>
+    <div class="themes" id="themes" role="group" aria-labelledby="l-theme"></div>
+    <div class="swatches"><label><input type="color" id="color" value="#ffffff">Chưa hát</label><label><input type="color" id="sung" value="#ff8f66">Đã hát</label><label><input type="color" id="outline" value="#3a0a1e">Viền</label></div>
+    <label for="font">Kiểu chữ</label>
+    <select id="font" data-chips="font"><option value="Karaoke">Rất đậm</option><option value="Karaoke vừa">Đậm</option><option value="Baloo">Tròn</option><option value="Paytone">Mập</option><option value="Bungee">Biển hiệu</option><option value="own">Phông của bạn</option></select>
+    <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" aria-label="File phông chữ" hidden>
+    <label for="size">Khung hình</label>
+    <select id="size" data-chips="size"><option value="1920x1080">Ngang 1080p</option><option value="3840x2160">Ngang 4K</option><option value="1280x720">Ngang 720p</option><option value="1080x1920">Dọc 1080p</option></select>
+    <label for="layout">Vị trí chữ</label>
+    <select id="layout" data-chips><option value="so-le">So le hai dòng</option><option value="giua">Giữa màn hình</option></select>
+    <label for="fontSize">Cỡ chữ <output for="fontSize">76</output></label><input type="range" id="fontSize" min="40" max="140" step="2" value="76">
+    <label for="dim">Làm tối ảnh nền <output for="dim">25%</output></label><input type="range" id="dim" min="0" max="90" step="5" value="25">
+  </div>
+
+  <div role="tabpanel" id="p-sound" aria-labelledby="t-sound" hidden>
+    <label for="guide">Giọng hát dẫn <output for="guide">0%</output></label><input type="range" id="guide" min="0" max="100" step="5" value="0">
+    <p class="hint">Để 0% thì chỉ còn beat. Tăng lên nếu muốn nghe khẽ giọng ca sĩ để hát theo.</p>
+    <label for="offset">Chữ chạy sớm hay muộn <output for="offset">0 ms</output></label><input type="range" id="offset" min="-2000" max="2000" step="10" value="0">
+    <p class="hint">Kéo sang trái thì chữ chạy sớm hơn.</p>
+    <label for="format">Chất lượng tiếng</label>
+    <select id="format" data-chips><option value="mp4">MP4, AAC 320 kbps</option><option value="mov">MOV, không nén 24-bit</option></select>
+    <label for="ownBeat">Dùng beat có sẵn thay cho beat tách ra</label><input type="file" id="ownBeat" accept="audio/*,.flac,.m4a">
+  </div>
+</section>
+
+<section class="book" id="book" aria-labelledby="bookTitle" hidden><h2 id="bookTitle">Sổ bài hát</h2><p class="lead">Bấm vào một bài để mở lại đúng như lần trước.</p><div id="library"></div></section>
+</main>
+
+<dialog id="where" aria-labelledby="whereTitle">
+  <h2 id="whereTitle">Cất bài hát ở đâu?</h2>
+  <p>Mặc định là một thư mục <b>Karaoke</b> trong <b id="whereDefault">Tải xuống</b>. Model, bài gốc, video, beat và lời đều nằm gọn ở đó.</p>
+  <ol class="steps">
+    <li>Cửa sổ chọn thư mục mở ra ở <b>Tải xuống</b> (Downloads).</li>
+    <li id="whereNew">Bấm <b>Thư mục mới</b> (New folder), đặt tên <b>Karaoke</b>. Có sẵn rồi thì bỏ qua.</li>
+    <li>Chọn thư mục Karaoke đó, rồi bấm <b>Cho phép</b> khi trình duyệt hỏi.</li>
+  </ol>
+  <button type="button" id="pick" class="main-act big"><svg aria-hidden="true"><use href="#i-folder"/></svg>Dùng thư mục trong Tải xuống</button>
+  <p id="whereError" class="bad" role="alert"></p>
+  <div class="row"><button type="button" id="pickOther">Chọn chỗ khác</button><button type="button" id="keepInside">Không cần thư mục</button><button type="button" id="whereClose" hidden>Huỷ</button></div>
+  <p class="hint">Không cần thư mục: video tự tải về Tải xuống khi làm xong, còn model do trình duyệt giữ. Nên để trống ít nhất 4 GB.</p>
+</dialog>
+
+<footer>
+  <p>Chỉ dùng với nhạc bạn có quyền sử dụng. Model căn chữ theo giấy phép CC BY-NC 4.0, không dùng cho mục đích thương mại. <a href="giay-phep.html">Nguồn và giấy phép</a></p>
+  <button type="button" id="wipe" class="ghost"></button>
+</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

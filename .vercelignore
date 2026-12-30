@@ -1,0 +1,6 @@
+helper
+tests
+scripts
+.github
+*.command
+README.md

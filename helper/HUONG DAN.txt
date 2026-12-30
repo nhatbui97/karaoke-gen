@@ -1,0 +1,16 @@
+TRỢ LÝ KARAOKE
+
+Trang web không được phép tải nhạc từ YouTube. Trợ lý là chương trình nhỏ làm việc đó trên chính máy người dùng.
+Người dùng tải và mở nó đúng một lần (nút trên trang). Sau đó trang tự mở trợ lý khi dán link YouTube,
+và trợ lý tự tắt khoảng 3 phút sau khi đóng trang. Nhạc được cất thẳng vào thư mục Karaoke của trang.
+
+Đóng gói: mỗi lần đẩy thay đổi trong thư mục helper lên nhánh main, GitHub Actions (.github/workflows/tro-ly.yml)
+tự build bản Mac và Windows rồi đăng vào mục Releases của repo. Trang tự lấy link bản mới nhất.
+
+Chạy từ mã nguồn khi phát triển:  python3 -m pip install -r requirements.txt  rồi  python3 server.py
+Thử:  python3 ../tests/tro-ly.test.py
+
+Dữ liệu của trợ lý (công cụ yt-dlp, deno, danh sách trang được phép, nhật ký):
+  Mac:     ~/Library/Application Support/Tro ly Karaoke
+  Windows: %LOCALAPPDATA%\TroLyKaraoke
+Xoá file trang-duoc-phep.json ở đó để trợ lý hỏi lại.
